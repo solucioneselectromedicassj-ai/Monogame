@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aprendo a jugar</title>
+<meta name="theme-color" content="#0b7a53">
+<meta property="og:title" content="Aprendo a jugar 🎲">
+<meta property="og:description" content="Entrá a ver nuestra partida.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f7f5;--card:#fff;--tx:#17251f;--mu:#566b61;--ac:#0b7a53;--ok:#d9f2e3;--no:#fde2df;--ln:#d5e0da}
+@media(prefers-color-scheme:dark){:root{--bg:#101815;--card:#18231f;--tx:#eaf3ee;--mu:#9db5a9;--ac:#3fc08d;--ok:#163d2b;--no:#4a2320;--ln:#2c3b35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}
+h1{font-size:1.6rem;margin:6px 0}h2{font-size:1.2rem;margin:0 0 8px}
+nav{position:sticky;top:0;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 0}
+button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 6px;cursor:pointer}
+nav button{font-size:.75rem;padding:10px 2px}
+input,select{font:inherit;width:100%;padding:10px;margin:4px 0 8px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+.row{display:flex;gap:6px}.row button{flex:1}
+button.on,.go{background:var(--ac);border-color:var(--ac);color:#fff}
+section{display:none}section.on{display:block}
+.c{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.bills{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.b{color:#111;font-weight:700;border:2px solid #0003}
+.big{font-size:2rem;font-weight:800;text-align:center;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin-top:8px}
+.fb{border-radius:10px;padding:10px;margin-top:10px}.fb:empty{display:none}
+.y{background:var(--ok)}.n{background:var(--no)}
+li{margin-bottom:8px}small{color:var(--mu)}
+table{width:100%;border-collapse:collapse}td{padding:4px 0;border-bottom:1px solid var(--ln)}td+td{text-align:right}
+</style>
+</head>
+<body>
+<main>
+<h1>🎲 Aprendo a jugar</h1>
+<nav id="nav"><button data-t="0">Reglas</button><button data-t="1">Billetes</button><button data-t="2">Dados</button><button data-t="3">Desafío</button><button data-t="4">Partida</button></nav>
+
+<section>
+<div class="c"><h2>🏆 Para ganar</h2>Tenés que ser quien junte más riqueza. Comprás lugares y, cuando otro cae ahí, <b>te paga alquiler</b>.</div>
+<div class="c"><h2>🔁 Tu turno</h2><ol>
+<li><b>Tirá</b> los dos dados.</li>
+<li><b>Avanzá</b> tu ficha.</li>
+<li><b>Mirá</b> dónde caíste (abajo).</li>
+<li>¿Sacaste <b>dobles</b>? Tirás otra vez. Si son 3 veces seguidas, ¡a la cárcel!</li></ol></div>
+<div class="c"><h2>📍 ¿Dónde caíste?</h2>
+<p>🏠 <b>Lugar libre:</b> podés comprarlo.</p>
+<p>💰 <b>Lugar de otro:</b> le pagás alquiler. Está en su tarjeta.</p>
+<p>❓ <b>Casualidad o Arca Comunal:</b> sacás una carta y la obedecés.</p>
+<p>🧾 <b>Impuesto sobre ingresos:</b> pagás $2000 o el 10% de todo lo tuyo.</p>
+<p>💍 <b>Posesiones de lujo:</b> pagás $750.</p>
+<p>🚗 <b>Parada libre:</b> no pasa nada, descansás.</p>
+<p>👀 <b>Cárcel, de visita:</b> no pasa nada.</p>
+<p>👮 <b>Váyase a la cárcel:</b> vas directo, sin cobrar.</p></div>
+<div class="c"><h2>➡️ GO</h2>Cada vez que pasás por GO, el banco te da <b>$2000</b>.</div>
+<div class="c"><h2>🔒 Salir de la cárcel</h2>Pagás $500, usás la carta para salir, o probás sacar dobles. Si al tercer turno no salen, pagás $500 y avanzás.</div>
+<div class="c"><h2>⏱️ Primeras partidas</h2>Sin subastas, hipotecas ni casas. Jueguen 45 minutos. Al final sumen su plata y lo que pagaron por sus lugares: gana el total más alto.</div>
+</section>
+
+<section>
+<div class="c"><h2>💵 Al empezar, cada jugador recibe</h2><table id="rep"></table></div>
+<div class="c"><h2>🛒 Juntá la plata justa</h2><div>Tenés que pagar</div><div class="big" id="goal"></div>
+<div class="bills" id="bills"></div>
+<div class="big" id="sum"></div><div class="fb" id="pf" aria-live="polite"></div>
+<button class="opt" id="clr">Borrar</button><button class="opt go" id="nx">Otro pago</button></div>
+</section>
+
+<section>
+<div class="c"><h2>🎲 Dados</h2><div class="big" id="dice">⚀ ⚀</div><div class="fb y" id="dm" aria-live="polite"></div><button class="opt go" id="roll">Tirar</button><small>Sirven si se pierde un dado.</small></div>
+</section>
+
+<section>
+<div class="c"><small id="qn"></small><h2 id="q"></h2><div id="os"></div><div class="fb" id="qf" aria-live="polite"></div><button class="opt go" id="qx" hidden>Siguiente</button></div>
+</section>
+<section>
+<div id="setup">
+<div class="c"><h2>👨‍👧 Nueva partida</h2>
+<input id="n0" maxlength="20" aria-label="Jugador 1" value="Jugador 1"><input id="n1" maxlength="20" aria-label="Jugador 2" value="Jugador 2"><input id="n2" maxlength="20" aria-label="Jugador 3" value="Jugador 3"><small>Usen apodos. Dejá vacío el que no juegue.</small>
+<p>¿Cuánto dura?</p><div class="row" id="dur"><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hora</button></div>
+<button class="opt go" id="start">Empezar (yo llevo las cuentas)</button><div class="fb" id="sf" aria-live="polite"></div></div>
+<div class="c"><h2>📲 Unirme</h2>Abrí el link que te mandó el banquero, o escribí el código.<input id="code" maxlength="6" autocapitalize="characters" aria-label="Código"><button class="opt" id="follow">Unirme</button></div>
+</div>
+<div id="game" hidden>
+<div class="c"><div class="big" id="clock"></div><div id="endl" style="text-align:center"></div>
+<div id="inv"><button class="opt go" id="share">Invitar por WhatsApp</button></div><small id="net"></small></div>
+<div class="c"><table id="score"></table></div>
+<div id="bank">
+<div class="c"><h2>📝 Anotar</h2>
+<select id="who" aria-label="Quién"></select>
+<select id="act" aria-label="Qué hace"><option value="rent">Paga alquiler a…</option><option value="buy">Compra un lugar</option><option value="get">Cobra del banco</option><option value="pay">Paga al banco</option></select>
+<select id="to" aria-label="A quién"></select>
+<input id="amt" type="number" inputmode="numeric" min="1" placeholder="Monto">
+<button class="opt go" id="do">Anotar</button><div class="fb" id="gf" aria-live="polite"></div>
+<button class="opt" id="undo">Deshacer lo último</button></div>
+</div>
+<button class="opt" id="quit">Terminar y borrar</button>
+</div>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i),money=n=>'$'+n;
+const S={tab:0,qi:0,ok:0};
+const secs=[...document.querySelectorAll('section')],tabs=[...$('nav').children];
+function show(t){S.tab=t;secs.forEach((s,i)=>s.classList.toggle('on',i==t));tabs.forEach((b,i)=>b.classList.toggle('on',i==t));scrollTo(0,0)}
+tabs.forEach((b,i)=>b.onclick=()=>show(i));
+
+const B=[[5000,'#c9a0e8',2],[1000,'#7fd0f0',2],[500,'#f7b267',2],[200,'#a6e08c',6],[100,'#f6e58d',5],[50,'#f3a6d0',5],[10,'#f1f1f1',5]];
+$('rep').innerHTML=B.map(([v,,c])=>`<tr><td>${c} billetes de ${money(v)}</td><td>${money(v*c)}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>${money(B.reduce((a,[v,,c])=>a+v*c,0))}</b></td></tr>`;
+
+const G=[750,600,1200,2000,500,1500,2600,360];
+let gi=0,sum=0;
+function pay(){$('goal').textContent=money(G[gi]);$('sum').textContent='Llevás '+money(sum);const f=$('pf');f.className='fb '+(sum==G[gi]?'y':'n');f.textContent=sum==G[gi]?'¡Justo! 🎉':sum>G[gi]?`Te pasaste. El vuelto sería ${money(sum-G[gi])}.`:''}
+B.forEach(([v,col])=>{const b=document.createElement('button');b.className='b';b.style.background=col;b.textContent=money(v);b.onclick=()=>{sum+=v;pay()};$('bills').append(b)});
+$('clr').onclick=()=>{sum=0;pay()};
+$('nx').onclick=()=>{gi=(gi+1)%G.length;sum=0;pay()};
+
+const F='⚀⚁⚂⚃⚄⚅';
+$('roll').onclick=()=>{const a=Math.random()*6|0,b=Math.random()*6|0;$('dice').textContent=F[a]+' '+F[b];$('dm').textContent=`Avanzá ${a+b+2}.`+(a==b?' ¡Dobles! Después tirás otra vez.':'')};
+
+// [pregunta, opciones, índice correcto, explicación]
+const Q=[
+['Caés en un lugar sin dueño. ¿Qué podés hacer?',['Comprarlo','Cobrar alquiler','Pagar alquiler'],0,'Si está libre, podés comprarlo al precio del tablero.'],
+['Pasás por GO. ¿Qué ocurre?',['Pagás $500','Cobrás $2000','Nada'],1,'El banco te paga $2000.'],
+['Caés en un lugar de tu papá.',['Lo comprás','No pasa nada','Le pagás alquiler'],2,'El alquiler está escrito en su tarjeta.'],
+['Sacás 3 y 3.',['Tirás otra vez después de jugar','Perdés el turno','Vas a la cárcel'],0,'Los dobles dan otro turno.'],
+['Caés en Casualidad.',['Cobrás $2000','Sacás una carta y la obedecés','Elegís otro casillero'],1,'La carta dice qué hacer.'],
+['Caés en Parada Libre.',['Cobrás un premio','Vas a la cárcel','No pasa nada'],2,'Es un descanso.'],
+['Caés en Posesiones de lujo.',['Pagás $750','Cobrás $750','Comprás un anillo'],0,'Es un impuesto: se paga al banco.'],
+['Te mandan a la cárcel y en el camino está GO.',['Cobrás $2000','No cobrás nada','Pagás $2000'],1,'Vas directo, sin cobrar.']];
+function quiz(){const end=S.qi>=Q.length;$('qf').textContent='';$('qf').className='fb';$('qx').hidden=!end;$('os').innerHTML='';
+if(end){$('qn').textContent='Fin';$('q').textContent=`Acertaste ${S.ok} de ${Q.length} 🎉`;$('qx').textContent='Jugar de nuevo';return}
+const [q,o,c,e]=Q[S.qi];$('qn').textContent=`Pregunta ${S.qi+1} de ${Q.length}`;$('q').textContent=q;$('qx').textContent='Siguiente';
+o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{if(!$('qx').hidden)return;const y=i==c;if(y)S.ok++;$('qf').className='fb '+(y?'y':'n');$('qf').textContent=(y?'¡Bien! ':`Era: ${o[c]}. `)+e;$('qx').hidden=false};$('os').append(b)})}
+$('qx').onclick=()=>{if(S.qi>=Q.length){S.qi=0;S.ok=0}else S.qi++;quiz()};
+
+// partida compartida
+const SB='https://drfyicdwwltzzahqixlz.supabase.co',KEY='sb_publishable_9DU6hvjx2-eepNWCEKZG-A_KAStWM_k';
+async function rpc(fn,args){
+ const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(args)});
+ const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j?.message||'Error de conexión');return j}
+// G2: {codigo, token?, p, end (hora local), h, dirty}
+let G2=null,mins=45,sure=0,wasOver=false;
+try{G2=JSON.parse(localStorage.getItem('partida'))}catch(e){}
+const save=()=>{try{G2?localStorage.setItem('partida',JSON.stringify(G2)):localStorage.removeItem('partida')}catch(e){}};
+const hm=t=>new Date(t).toTimeString().slice(0,5);
+const durs=[...$('dur').children];
+const pick=m=>{mins=m;durs.forEach(b=>b.classList.toggle('on',b.dataset.m==m))};
+durs.forEach(b=>b.onclick=()=>pick(+b.dataset.m));
+const banker=()=>!!G2?.token;
+function draw(){
+ $('setup').hidden=!!G2;$('game').hidden=!G2;if(!G2)return;
+ $('bank').hidden=$('inv').hidden=!banker();$('quit').textContent=banker()?'Terminar partida':'Salir';sure=0;
+ const P=G2.p,over=Date.now()>=G2.end,tot=x=>x.c+x.l,best=Math.max(...P.map(tot));
+ $('score').replaceChildren(...(over?[...P].sort((a,b)=>tot(b)-tot(a)):P).map(x=>{const r=document.createElement('tr'),a=r.insertCell(),b=r.insertCell();
+  a.textContent=(over&&tot(x)==best?'🏆 ':'')+x.n;b.textContent=`Plata ${money(x.c)} · Lugares ${money(x.l)} · Total ${money(tot(x))}`;return r}));
+ if(banker()){
+  const w=$('who').value,t=$('to').value,opts=()=>P.map((x,i)=>new Option(x.n,i));
+  $('who').replaceChildren(...opts());$('to').replaceChildren(...opts());
+  if(w)$('who').value=w;$('to').value=t||1;
+ }
+ tick();
+}
+function tick(){
+ if(!G2)return;const left=Math.max(0,Math.ceil((G2.end-Date.now())/1000));
+ $('clock').textContent=left?String(left/60|0).padStart(2,'0')+':'+String(left%60).padStart(2,'0'):'¡Tiempo!';
+ $('endl').textContent=`Código ${G2.codigo} · termina a las ${hm(G2.end)}`;
+ const over=!left;if(over!=wasOver){wasOver=over;if(over){navigator.vibrate?.(600);draw()}}
+}
+setInterval(tick,500);
+let busy=false;
+async function sync(){
+ if(!G2||busy)return;busy=true;const g=G2;
+ try{
+  if(g.token&&g.dirty){const sent=JSON.stringify(g.p);
+   if(!await rpc('mg_guardar',{p_codigo:g.codigo,p_token:g.token,p_estado:{p:g.p}}))throw new Error('La partida ya no existe');
+   if(sent==JSON.stringify(g.p)){g.dirty=false;save()}}
+  if(!g.token){const d=await rpc('mg_ver',{p_codigo:g.codigo});if(g!==G2)return;
+   if(!d){$('net').textContent='La partida ya no existe.';return}
+   const changed=JSON.stringify(g.p)!=JSON.stringify(d.estado.p);g.p=d.estado.p;g.end=Date.now()+d.fin-d.ahora;save();if(changed)draw()}
+  $('net').textContent='';
+ }catch(e){$('net').textContent='Sin sincronizar: '+e.message}
+ finally{busy=false}
+}
+setInterval(sync,3000);
+const msg=(id,t,y)=>{$(id).textContent=t;$(id).className='fb '+(y?'y':'n')};
+$('start').onclick=async()=>{
+ const p=[0,1,2].map(i=>$('n'+i).value.trim()).filter(Boolean).map(n=>({n,c:15000,l:0}));
+ if(p.length<2)return msg('sf','Hacen falta dos jugadores.');
+ $('start').disabled=true;$('sf').className='fb';$('sf').textContent='';
+ try{const r=await rpc('mg_crear',{p_estado:{p},p_minutos:mins}),d=await rpc('mg_ver',{p_codigo:r.codigo});
+  G2={codigo:r.codigo,token:r.token,p,h:[],end:Date.now()+d.fin-d.ahora};wasOver=false;$('gf').textContent='';save();draw()}
+ catch(e){msg('sf',e.message)}
+ $('start').disabled=false};
+async function join(c){
+ c=c.trim().toUpperCase();if(!c)return;
+ if(G2?.codigo==c)return;
+ try{const d=await rpc('mg_ver',{p_codigo:c});if(!d)return msg('sf','No encontré esa partida.');
+  G2={codigo:c,p:d.estado.p,end:Date.now()+d.fin-d.ahora};wasOver=false;save();draw()}
+ catch(e){msg('sf',e.message)}
+}
+$('follow').onclick=()=>join($('code').value);
+$('share').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(`🎲 Entrá a nuestra partida:\n${location.origin+location.pathname}?g=${G2.codigo}`),'_blank');
+$('act').onchange=()=>$('to').hidden=$('act').value!='rent';
+const changed=()=>{G2.dirty=true;save();draw();sync()};
+$('do').onclick=()=>{const i=+$('who').value,j=+$('to').value,a=$('act').value,n=Math.round(+$('amt').value);
+ if(!(n>0&&n<=100000))return msg('gf','Poné un monto válido.');
+ if(a=='rent'&&i==j)return msg('gf','Elegí a otro jugador.');
+ if(a!='get'&&G2.p[i].c<n)return msg('gf',`A ${G2.p[i].n} no le alcanza.`);
+ G2.h.push(JSON.stringify(G2.p));const x=G2.p[i];
+ if(a=='get')x.c+=n;else x.c-=n;
+ if(a=='buy')x.l+=n;if(a=='rent')G2.p[j].c+=n;
+ $('amt').value='';msg('gf','Anotado ✔',1);changed()};
+$('undo').onclick=()=>{if(G2.h.length){G2.p=JSON.parse(G2.h.pop());$('gf').textContent='';changed()}};
+$('quit').onclick=()=>{if(banker()&&!sure){sure=1;$('quit').textContent='Tocá otra vez para terminar';return}G2=null;save();draw()};
+pick(45);draw();
+show(S.tab);pay();quiz();
+{const c=new URLSearchParams(location.search).get('g');if(c){history.replaceState(null,'',location.pathname);show(4);join(c)}}
+</script>
+</body>
+</html>
