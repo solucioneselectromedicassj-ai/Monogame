@@ -79,9 +79,9 @@ summary{font-weight:800;cursor:pointer;padding:6px 0;color:var(--ac)}.reto h3{fo
 <div class="c" id="sala"><h2>👨‍👧 Jugadores</h2><ul id="lista"></ul>
 <div id="entrar"><input id="yo" maxlength="20" aria-label="Tu nombre" placeholder="Tu nombre o apodo"><button class="opt go" id="soy">Entrar a la partida</button></div>
 <div id="anfi"><input id="otro" maxlength="20" aria-label="Jugador sin teléfono" placeholder="Jugador sin teléfono"><button class="opt" id="add">Agregar</button>
-<button class="opt go" id="draw">🎩 Sortear banquero</button></div>
+<button class="opt go" id="draw">🎩 Sortear banquero y orden</button></div>
 <div id="espera">Esperando a los demás y el sorteo…</div><div class="fb" id="lf" aria-live="polite"></div></div>
-<div class="c" id="plata"><div class="fb y" id="bq"></div><details open><summary>💵 Repartan la plata: a cada uno</summary><table id="rep"></table><small>El banquero la entrega. Cada uno guarda la suya; no hace falta anotar nada mientras juegan.</small></details><button class="opt go" id="go">▶ Ya repartimos: arrancar el reloj</button><div class="fb" id="pl" aria-live="polite"></div></div>
+<div class="c" id="plata"><div class="fb y" id="bq"></div><div id="orden" hidden><b>🎲 Orden de juego</b><ol id="ol"></ol></div><details open><summary>💵 Repartan la plata: a cada uno</summary><table id="rep"></table><small>El banquero la entrega. Cada uno guarda la suya; no hace falta anotar nada mientras juegan.</small></details><button class="opt go" id="go">▶ Ya repartimos: arrancar el reloj</button><div class="fb" id="pl" aria-live="polite"></div></div>
 <div id="juego">
 <div class="c"><table id="score"></table></div>
 <div class="c" style="text-align:center"><div class="dados" id="gd"></div><div id="gm" aria-live="polite"></div><button class="opt go" id="groll">Tirar dados</button></div>
@@ -189,6 +189,7 @@ function draw(){
  $('bank').hidden=!banker();$('inv').hidden=!banker()||f=='reparto';$('quit').textContent=banker()?'Terminar partida':'Salir';sure=0;
  $('sala').hidden=f!='sala';$('plata').hidden=f=='sala';$('juego').hidden=$('reloj').hidden=f!='juego';$('go').hidden=f!='reparto'||!banker();
  $('bq').textContent=j?`🎩 Banquero: ${j.n}`:'';if(j)pone('banquero',j.n);
+ $('orden').hidden=!(P[0]&&P[0].o);$('ol').replaceChildren(...P.map((x,i)=>{const l=document.createElement('li');l.textContent=x.n+(x.n==G2.yo?' (vos)':'')+(i?'':' — empieza');return l}));
  $('lista').replaceChildren(...P.map(x=>{const l=document.createElement('li');l.textContent=x.n+(x.n==G2.yo?' (vos)':'');return l}));
  $('anfi').hidden=!banker();$('entrar').hidden=banker()||!!G2.yo;$('espera').hidden=banker()||!G2.yo;
  if(f=='sala')$('endl').textContent=`Código ${G2.codigo}`;else if(f=='reparto')$('endl').textContent='El reloj arranca cuando terminen de repartir';
@@ -253,7 +254,8 @@ accion('draw','lf',async()=>{
  const g=G2;await refresca(g);
  if(g.p.length<2)throw new Error('Hacen falta dos jugadores.');
  const c=g.p.filter(x=>x.n!=lee('banquero')),l=c.length?c:g.p,el=l[Math.random()*l.length|0];
- g.p.forEach(x=>x.b=x===el);g.fase='reparto';
+ g.p.forEach(x=>{x.b=x===el;x.o=true});
+ for(let i=g.p.length-1;i>0;i--){const k=Math.random()*(i+1)|0;[g.p[i],g.p[k]]=[g.p[k],g.p[i]]}g.fase='reparto';
  try{await guarda(g)}catch(e){g.fase='sala';throw e}
  save();draw();fiesta()});
 accion('go','pl',async()=>{
