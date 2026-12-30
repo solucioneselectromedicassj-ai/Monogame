@@ -52,12 +52,12 @@ button{font-weight:600}button:active{transform:scale(.94)}
 .c{border:2px solid var(--ln);border-top:8px solid #e5383b;border-radius:18px;box-shadow:0 4px 0 #0001}
 .c:nth-of-type(5n+2){border-top-color:#f77f00}.c:nth-of-type(5n+3){border-top-color:#1fa85a}.c:nth-of-type(5n+4){border-top-color:#1668d6}.c:nth-of-type(5n){border-top-color:#7b2ff7}
 .b{border-radius:12px;box-shadow:0 4px 0 #0003;font-size:1.1rem}
-#dice{font-size:5rem;line-height:1.1;color:var(--ac)}
-#dice.tira{animation:tira .55s}
+#dice,#gd{font-size:5rem;line-height:1.1;color:var(--ac)}
+#dice.tira,#gd.tira{animation:tira .55s}
 @keyframes tira{30%{transform:rotate(-20deg) scale(1.35)}65%{transform:rotate(16deg) scale(.9)}}
 .fiesta{position:fixed;top:-30px;font-size:1.6rem;pointer-events:none;z-index:9;animation:cae 1.6s ease-in forwards}
 @keyframes cae{to{transform:translateY(105vh) rotate(540deg)}}
-@media(prefers-reduced-motion:reduce){#dice.tira{animation:none}.fiesta{display:none}}
+@media(prefers-reduced-motion:reduce){#dice.tira,#gd.tira{animation:none}.fiesta{display:none}}
 </style>
 </head>
 <body>
@@ -106,13 +106,14 @@ button{font-weight:600}button:active{transform:scale(.94)}
 <div class="c"><h2>👨‍👧 Nueva partida</h2>
 <input id="n0" maxlength="20" aria-label="Jugador 1" value="Jugador 1"><input id="n1" maxlength="20" aria-label="Jugador 2" value="Jugador 2"><input id="n2" maxlength="20" aria-label="Jugador 3" value="Jugador 3"><small>Usen apodos. Dejá vacío el que no juegue.</small>
 <p>¿Cuánto dura?</p><div class="row" id="dur"><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hora</button></div>
-<button class="opt go" id="start">Empezar (yo llevo las cuentas)</button><div class="fb" id="sf" aria-live="polite"></div></div>
+<button class="opt" id="draw">🎩 Sortear banquero</button><div class="fb y" id="bq" aria-live="polite"></div><button class="opt go" id="start">Empezar partida</button><div class="fb" id="sf" aria-live="polite"></div></div>
 <div class="c"><h2>📲 Unirme</h2>Abrí el link que te mandó el banquero, o escribí el código.<input id="code" maxlength="6" autocapitalize="characters" aria-label="Código"><button class="opt" id="follow">Unirme</button></div>
 </div>
 <div id="game" hidden>
 <div class="c"><div class="big" id="clock"></div><div id="endl" style="text-align:center"></div>
 <div id="inv"><button class="opt go" id="share">Invitar por WhatsApp</button></div><small id="net"></small></div>
 <div class="c"><table id="score"></table></div>
+<div class="c" style="text-align:center"><div class="big" id="gd">🎲 🎲</div><div id="gm" aria-live="polite"></div><button class="opt go" id="groll">Tirar dados</button></div>
 <div id="bank">
 <div class="c"><h2>📝 Anotar</h2>
 <select id="who" aria-label="Quién"></select>
@@ -144,7 +145,9 @@ $('clr').onclick=()=>{sum=0;pay()};
 $('nx').onclick=()=>{gi=(gi+1)%G.length;sum=0;pay()};
 
 const F='⚀⚁⚂⚃⚄⚅';
-$('roll').onclick=()=>{const a=Math.random()*6|0,b=Math.random()*6|0;$('dice').textContent=F[a]+' '+F[b];$('dm').textContent=`Avanzá ${a+b+2}.`+(a==b?' ¡Dobles! Después tirás otra vez.':'')};
+function tirar(d,m){const a=Math.random()*6|0,b=Math.random()*6|0,e=$(d);e.textContent=F[a]+' '+F[b];$(m).textContent=`Avanzá ${a+b+2}.`+(a==b?' ¡Dobles! Después tirás otra vez.':'');e.classList.remove('tira');void e.offsetWidth;e.classList.add('tira')}
+$('roll').onclick=()=>tirar('dice','dm');
+$('groll').onclick=()=>tirar('gd','gm');
 
 // [pregunta, opciones, índice correcto, explicación]
 const Q=[
@@ -181,7 +184,7 @@ function draw(){
  $('bank').hidden=$('inv').hidden=!banker();$('quit').textContent=banker()?'Terminar partida':'Salir';sure=0;
  const P=G2.p,over=Date.now()>=G2.end,tot=x=>x.c+x.l,best=Math.max(...P.map(tot));
  $('score').replaceChildren(...(over?[...P].sort((a,b)=>tot(b)-tot(a)):P).map(x=>{const r=document.createElement('tr'),a=r.insertCell(),b=r.insertCell();
-  a.textContent=(over&&tot(x)==best?'🏆 ':'')+x.n;b.textContent=`Plata ${money(x.c)} · Lugares ${money(x.l)} · Total ${money(tot(x))}`;return r}));
+  a.textContent=(over&&tot(x)==best?'🏆 ':'')+(x.b?'🎩 ':'')+x.n;b.textContent=`Plata ${money(x.c)} · Lugares ${money(x.l)} · Total ${money(tot(x))}`;return r}));
  if(banker()){
   const w=$('who').value,t=$('to').value,opts=()=>P.map((x,i)=>new Option(x.n,i));
   $('who').replaceChildren(...opts());$('to').replaceChildren(...opts());
@@ -211,20 +214,33 @@ async function sync(){
  finally{busy=false}
 }
 setInterval(sync,3000);
+let elegido=null;
+const names=()=>[0,1,2].map(i=>$('n'+i).value.trim()).filter(Boolean);
+const lee=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const pone=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const anotaBanquero=p=>{const x=p.find(x=>x.b);if(x)pone('banquero',x.n)};
+function sortear(){
+ const n=names();if(n.length<2){msg('sf','Hacen falta dos jugadores.');return}
+ const c=n.filter(x=>x!=lee('banquero')),l=c.length?c:n;elegido=l[Math.random()*l.length|0];
+ $('bq').textContent=`🎩 Banquero: ${elegido}. Pasale este teléfono y toquen Empezar.`;$('draw').disabled=true;$('sf').textContent='';$('sf').className='fb';fiesta()}
+function otroSorteo(){elegido=null;$('bq').textContent='';$('draw').disabled=false}
+$('draw').onclick=sortear;
+[0,1,2].forEach(i=>{const e=$('n'+i),v=lee('n'+i);if(v!==null)e.value=v;e.oninput=()=>{pone('n'+i,e.value);otroSorteo()}});
 const msg=(id,t,y)=>{$(id).textContent=t;$(id).className='fb '+(y?'y':'n')};
 $('start').onclick=async()=>{
- const p=[0,1,2].map(i=>$('n'+i).value.trim()).filter(Boolean).map(n=>({n,c:15000,l:0}));
+ if(names().length>1&&!elegido)return sortear();
+ const p=names().map(n=>({n,c:15000,l:0,b:n==elegido}));
  if(p.length<2)return msg('sf','Hacen falta dos jugadores.');
  $('start').disabled=true;$('sf').className='fb';$('sf').textContent='';
  try{const r=await rpc('mg_crear',{p_estado:{p},p_minutos:mins}),d=await rpc('mg_ver',{p_codigo:r.codigo});
-  G2={codigo:r.codigo,token:r.token,p,h:[],end:Date.now()+d.fin-d.ahora};wasOver=false;$('gf').textContent='';save();draw()}
+  G2={codigo:r.codigo,token:r.token,p,h:[],end:Date.now()+d.fin-d.ahora};wasOver=false;$('gf').textContent='';anotaBanquero(p);otroSorteo();save();draw()}
  catch(e){msg('sf',e.message)}
  $('start').disabled=false};
 async function join(c){
  c=c.trim().toUpperCase();if(!c)return;
  if(G2?.codigo==c)return;
  try{const d=await rpc('mg_ver',{p_codigo:c});if(!d)return msg('sf','No encontré esa partida.');
-  G2={codigo:c,p:d.estado.p,end:Date.now()+d.fin-d.ahora};wasOver=false;save();draw()}
+  G2={codigo:c,p:d.estado.p,end:Date.now()+d.fin-d.ahora};wasOver=false;anotaBanquero(d.estado.p);save();draw()}
  catch(e){msg('sf',e.message)}
 }
 $('follow').onclick=()=>join($('code').value);
@@ -247,7 +263,6 @@ show(S.tab);pay();quiz();
 </script>
 <script>
 function fiesta(){for(let i=0;i<22;i++){const e=document.createElement('span');e.className='fiesta';e.textContent=['🎉','⭐','💰','🎲','🎈'][i%5];e.style.left=Math.random()*92+'vw';e.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}}
-document.getElementById('roll').addEventListener('click',()=>{const d=document.getElementById('dice');d.classList.remove('tira');void d.offsetWidth;d.classList.add('tira')});
 ['pf','qf'].forEach(id=>{const e=document.getElementById(id);new MutationObserver(()=>{if(e.classList.contains('y')&&e.textContent)fiesta()}).observe(e,{attributes:true,childList:true})});
 </script>
 </body>
