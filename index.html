@@ -86,7 +86,7 @@ summary{font-weight:800;cursor:pointer;padding:6px 0;color:var(--ac)}.reto h3{fo
 <div class="c"><table id="score"></table></div>
 <div class="c" style="text-align:center"><div class="dados" id="gd"></div><div id="gm" aria-live="polite"></div><button class="opt go" id="groll">Tirar dados</button></div>
 <div id="bank">
-<div class="c"><h2>🏁 Al terminar: contar</h2><small>Cada uno cuenta sus billetes y suma lo que pagó por sus lugares.</small><div id="final"></div><button class="opt go" id="count">Ver quién ganó</button><div class="fb" id="cf" aria-live="polite"></div></div>
+<div class="c"><h2>🏁 Al terminar: contar</h2><small>Cada uno cuenta sus billetes y suma lo que pagó por sus lugares y casas.</small><div id="final"></div><button class="opt go" id="count">Ver quién ganó</button><div class="fb" id="cf" aria-live="polite"></div></div>
 <div class="c"><details><summary>📝 Anotar pagos mientras juegan (opcional)</summary>
 <select id="who" aria-label="Quién"></select>
 <select id="act" aria-label="Qué hace"><option value="rent">Paga alquiler a…</option><option value="buy">Compra un lugar</option><option value="get">Cobra del banco</option><option value="pay">Paga al banco</option></select>
@@ -116,9 +116,16 @@ summary{font-weight:800;cursor:pointer;padding:6px 0;color:var(--ac)}.reto h3{fo
 <p>🚗 <b>Parada libre:</b> no pasa nada, descansás.</p>
 <p>👀 <b>Cárcel, de visita:</b> no pasa nada.</p>
 <p>👮 <b>Váyase a la cárcel:</b> vas directo, sin cobrar.</p><details class="reto" data-k="caiste"><summary>🧠 ¿Lo entendiste?</summary></details></div>
+<div class="c"><h2>💲 ¿Cuánto sale?</h2><p><b>Lugar:</b> el precio está escrito en su casillero del tablero y en su tarjeta.</p><p><b>Alquiler y casas:</b> miralos en la tarjeta del lugar.</p></div>
+<div class="c"><h2>🏠 Casitas y hotel</h2><ol>
+<li>Solo si tenés <b>todos los lugares de un color</b>.</li>
+<li>En tu turno, le pagás la casa al banco.</li>
+<li>Repartilas parejo: la segunda va cuando todos los de ese color tienen una.</li>
+<li>El que cae ahí paga <b>según cuántas casas haya</b>.</li>
+<li>Con 4 casas, pagando otra vez, se cambian por un <b>hotel</b>.</li></ol></div>
 <div class="c"><h2>➡️ GO</h2>Cada vez que pasás por GO, el banco te da <b>$2000</b>.<details class="reto" data-k="go"><summary>🧠 ¿Lo entendiste?</summary></details></div>
 <div class="c"><h2>🔒 Salir de la cárcel</h2>Pagás $500, usás la carta para salir, o probás sacar dobles. Si al tercer turno no salen, pagás $500 y avanzás.<details class="reto" data-k="carcel"><summary>🧠 ¿Lo entendiste?</summary></details></div>
-<div class="c"><h2>⏱️ Primeras partidas</h2>Sin subastas, hipotecas ni casas. Jueguen 45 minutos. Al final sumen su plata y lo que pagaron por sus lugares: gana el total más alto.</div>
+<div class="c"><h2>⏱️ Primeras partidas</h2>Sin subastas ni hipotecas. Jueguen 45 minutos. Al final sumen su plata y lo que pagaron por sus lugares y casas: gana el total más alto.</div>
 <div class="c"><details><summary>🛒 Practicá a pagar con billetes</summary><div>Tenés que pagar</div><div class="big" id="goal"></div>
 <div class="bills" id="bills"></div>
 <div class="big" id="sum"></div><div class="fb" id="pf" aria-live="polite"></div>
