@@ -17,7 +17,7 @@
 body{margin:0;background:var(--bg);color:var(--tx);font:17px/1.45 system-ui,sans-serif}
 main{max-width:520px;margin:auto;padding:calc(14px + env(safe-area-inset-top)) 14px 40px}
 h1{font-size:1.6rem;margin:6px 0}h2{font-size:1.2rem;margin:0 0 8px}
-nav{position:sticky;top:0;background:var(--bg);display:grid;grid-template-columns:repeat(5,1fr);gap:6px;padding:8px 0}
+nav{position:sticky;top:0;background:var(--bg);display:grid;grid-template-columns:repeat(2,1fr);gap:6px;padding:8px 0}
 button{font:inherit;border:1px solid var(--ln);background:var(--card);color:var(--tx);border-radius:12px;padding:10px 6px;cursor:pointer}
 nav button{font-size:.75rem;padding:10px 2px}
 input,select{font:inherit;width:100%;padding:10px;margin:4px 0 8px;border-radius:10px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
@@ -41,37 +41,65 @@ h1{color:#fff;background:linear-gradient(120deg,#e5383b,#f77f00 45%,#7b2ff7);bor
 nav{z-index:2}
 nav button{color:#fff;border:0;font-weight:800;background:var(--t);box-shadow:0 4px 0 #0004;opacity:.75}
 nav button::before{display:block;font-size:1.4rem}
-nav button:nth-child(1){--t:#d62839}nav button:nth-child(1)::before{content:"📖"}
-nav button:nth-child(2){--t:#12833f}nav button:nth-child(2)::before{content:"💵"}
+nav button:nth-child(1){--t:#7b2ff7}nav button:nth-child(1)::before{content:"🏆"}
+nav button:nth-child(2){--t:#d62839}nav button:nth-child(2)::before{content:"📖"}
 nav button:nth-child(3){--t:#1668d6}nav button:nth-child(3)::before{content:"🎲"}
-nav button:nth-child(4){--t:#c2560a}nav button:nth-child(4)::before{content:"🧠"}
-nav button:nth-child(5){--t:#7b2ff7}nav button:nth-child(5)::before{content:"🏆"}
 nav button.on{background:var(--t);opacity:1;transform:translateY(-3px);outline:3px solid #ffd23f}
 button{font-weight:600}button:active{transform:scale(.94)}
 .go{background:linear-gradient(120deg,#7b2ff7,#d6247a);border:0;box-shadow:0 4px 0 #0003;font-weight:800}
 .c{border:2px solid var(--ln);border-top:8px solid #e5383b;border-radius:18px;box-shadow:0 4px 0 #0001}
 .c:nth-of-type(5n+2){border-top-color:#f77f00}.c:nth-of-type(5n+3){border-top-color:#1fa85a}.c:nth-of-type(5n+4){border-top-color:#1668d6}.c:nth-of-type(5n){border-top-color:#7b2ff7}
 .b{border-radius:12px;box-shadow:0 4px 0 #0003;font-size:1.1rem}
-#dice,#gd{font-size:5rem;line-height:1.1;color:var(--ac)}
-#dice.tira,#gd.tira{animation:tira .55s}
+.dados{display:flex;justify-content:center;gap:22px;margin:14px 0}.dados svg{width:96px;height:96px;filter:drop-shadow(0 6px 0 #0003)}
+.dados.tira{animation:tira .55s}
 @keyframes tira{30%{transform:rotate(-20deg) scale(1.35)}65%{transform:rotate(16deg) scale(.9)}}
 .fiesta{position:fixed;top:-30px;font-size:1.6rem;pointer-events:none;z-index:9;animation:cae 1.6s ease-in forwards}
 @keyframes cae{to{transform:translateY(105vh) rotate(540deg)}}
-@media(prefers-reduced-motion:reduce){#dice.tira,#gd.tira{animation:none}.fiesta{display:none}}
+@media(prefers-reduced-motion:reduce){.dados.tira{animation:none}.fiesta{display:none}}
+summary{font-weight:800;cursor:pointer;padding:6px 0;color:var(--ac)}.reto h3{font-size:1rem;margin:14px 0 0}
+.bi{display:inline-block;min-width:92px;text-align:center;color:#111;font-weight:800;border-radius:8px;padding:6px;border:2px solid #0002}#rep td+td{text-align:right}
 </style>
 </head>
 <body>
 <main>
 <h1>🎲 Aprendo a jugar</h1>
-<nav id="nav"><button data-t="0">Reglas</button><button data-t="1">Billetes</button><button data-t="2">Dados</button><button data-t="3">Desafío</button><button data-t="4">Partida</button></nav>
+<nav id="nav"><button data-t="0">Partida</button><button data-t="1">Reglas</button></nav>
 
 <section>
-<div class="c"><h2>🏆 Para ganar</h2>Tenés que ser quien junte más riqueza. Comprás lugares y, cuando otro cae ahí, <b>te paga alquiler</b>.</div>
+<div id="setup">
+<div class="c"><h2>1️⃣ ¿Quiénes juegan?</h2>
+<input id="n0" maxlength="20" aria-label="Jugador 1" value="Jugador 1"><input id="n1" maxlength="20" aria-label="Jugador 2" value="Jugador 2"><input id="n2" maxlength="20" aria-label="Jugador 3" value="Jugador 3"><small>Usen apodos. Dejá vacío el que no juegue.</small>
+<p>¿Cuánto dura?</p><div class="row" id="dur"><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hora</button></div>
+<h2 style="margin-top:14px">2️⃣ ¿Quién es el banquero?</h2><button class="opt" id="draw">🎩 Sortear banquero</button><div class="fb y" id="bq" aria-live="polite"></div><h2 style="margin-top:14px">3️⃣ ¡A jugar!</h2><button class="opt go" id="start">Empezar partida</button><div class="fb" id="sf" aria-live="polite"></div></div>
+<div class="c"><h2>📲 Unirme</h2>Abrí el link que te mandó el banquero, o escribí el código.<input id="code" maxlength="6" autocapitalize="characters" aria-label="Código"><button class="opt" id="follow">Unirme</button></div>
+</div>
+<div id="game" hidden>
+<div class="c"><div class="big" id="clock"></div><div id="endl" style="text-align:center"></div>
+<div id="inv"><button class="opt go" id="share">Invitar por WhatsApp</button></div><small id="net"></small></div>
+<div class="c"><details open><summary>💵 Repartan la plata: a cada uno</summary><table id="rep"></table><small>El banquero la entrega. Cada uno guarda la suya; no hace falta anotar nada mientras juegan.</small></details></div>
+<div class="c"><table id="score"></table></div>
+<div class="c" style="text-align:center"><div class="dados" id="gd"></div><div id="gm" aria-live="polite"></div><button class="opt go" id="groll">Tirar dados</button></div>
+<div id="bank">
+<div class="c"><h2>🏁 Al terminar: contar</h2><small>Cada uno cuenta sus billetes y suma lo que pagó por sus lugares.</small><div id="final"></div><button class="opt go" id="count">Ver quién ganó</button><div class="fb" id="cf" aria-live="polite"></div></div>
+<div class="c"><details><summary>📝 Anotar pagos mientras juegan (opcional)</summary>
+<select id="who" aria-label="Quién"></select>
+<select id="act" aria-label="Qué hace"><option value="rent">Paga alquiler a…</option><option value="buy">Compra un lugar</option><option value="get">Cobra del banco</option><option value="pay">Paga al banco</option></select>
+<select id="to" aria-label="A quién"></select>
+<input id="amt" type="number" inputmode="numeric" min="1" placeholder="Monto">
+<button class="opt go" id="do">Anotar</button><div class="fb" id="gf" aria-live="polite"></div>
+<button class="opt" id="undo">Deshacer lo último</button></details></div>
+</div>
+<button class="opt" id="quit">Terminar y borrar</button>
+</div>
+</section>
+
+<section>
+<div class="c"><h2>🏆 Para ganar</h2>Tenés que ser quien junte más riqueza. Comprás lugares y, cuando otro cae ahí, <b>te paga alquiler</b>.<details class="reto" data-k="gana"><summary>🧠 ¿Lo entendiste?</summary></details></div>
 <div class="c"><h2>🔁 Tu turno</h2><ol>
 <li><b>Tirá</b> los dos dados.</li>
 <li><b>Avanzá</b> tu ficha.</li>
 <li><b>Mirá</b> dónde caíste (abajo).</li>
-<li>¿Sacaste <b>dobles</b>? Tirás otra vez. Si son 3 veces seguidas, ¡a la cárcel!</li></ol></div>
+<li>¿Sacaste <b>dobles</b>? Tirás otra vez. Si son 3 veces seguidas, ¡a la cárcel!</li></ol><details class="reto" data-k="turno"><summary>🧠 ¿Lo entendiste?</summary></details></div>
 <div class="c"><h2>📍 ¿Dónde caíste?</h2>
 <p>🏠 <b>Lugar libre:</b> podés comprarlo.</p>
 <p>💰 <b>Lugar de otro:</b> le pagás alquiler. Está en su tarjeta.</p>
@@ -80,51 +108,14 @@ button{font-weight:600}button:active{transform:scale(.94)}
 <p>💍 <b>Posesiones de lujo:</b> pagás $750.</p>
 <p>🚗 <b>Parada libre:</b> no pasa nada, descansás.</p>
 <p>👀 <b>Cárcel, de visita:</b> no pasa nada.</p>
-<p>👮 <b>Váyase a la cárcel:</b> vas directo, sin cobrar.</p></div>
-<div class="c"><h2>➡️ GO</h2>Cada vez que pasás por GO, el banco te da <b>$2000</b>.</div>
-<div class="c"><h2>🔒 Salir de la cárcel</h2>Pagás $500, usás la carta para salir, o probás sacar dobles. Si al tercer turno no salen, pagás $500 y avanzás.</div>
+<p>👮 <b>Váyase a la cárcel:</b> vas directo, sin cobrar.</p><details class="reto" data-k="caiste"><summary>🧠 ¿Lo entendiste?</summary></details></div>
+<div class="c"><h2>➡️ GO</h2>Cada vez que pasás por GO, el banco te da <b>$2000</b>.<details class="reto" data-k="go"><summary>🧠 ¿Lo entendiste?</summary></details></div>
+<div class="c"><h2>🔒 Salir de la cárcel</h2>Pagás $500, usás la carta para salir, o probás sacar dobles. Si al tercer turno no salen, pagás $500 y avanzás.<details class="reto" data-k="carcel"><summary>🧠 ¿Lo entendiste?</summary></details></div>
 <div class="c"><h2>⏱️ Primeras partidas</h2>Sin subastas, hipotecas ni casas. Jueguen 45 minutos. Al final sumen su plata y lo que pagaron por sus lugares: gana el total más alto.</div>
-</section>
-
-<section>
-<div class="c"><h2>💵 Al empezar, cada jugador recibe</h2><table id="rep"></table></div>
-<div class="c"><h2>🛒 Juntá la plata justa</h2><div>Tenés que pagar</div><div class="big" id="goal"></div>
+<div class="c"><details><summary>🛒 Practicá a pagar con billetes</summary><div>Tenés que pagar</div><div class="big" id="goal"></div>
 <div class="bills" id="bills"></div>
 <div class="big" id="sum"></div><div class="fb" id="pf" aria-live="polite"></div>
-<button class="opt" id="clr">Borrar</button><button class="opt go" id="nx">Otro pago</button></div>
-</section>
-
-<section>
-<div class="c"><h2>🎲 Dados</h2><div class="big" id="dice">⚀ ⚀</div><div class="fb y" id="dm" aria-live="polite"></div><button class="opt go" id="roll">Tirar</button><small>Sirven si se pierde un dado.</small></div>
-</section>
-
-<section>
-<div class="c"><small id="qn"></small><h2 id="q"></h2><div id="os"></div><div class="fb" id="qf" aria-live="polite"></div><button class="opt go" id="qx" hidden>Siguiente</button></div>
-</section>
-<section>
-<div id="setup">
-<div class="c"><h2>👨‍👧 Nueva partida</h2>
-<input id="n0" maxlength="20" aria-label="Jugador 1" value="Jugador 1"><input id="n1" maxlength="20" aria-label="Jugador 2" value="Jugador 2"><input id="n2" maxlength="20" aria-label="Jugador 3" value="Jugador 3"><small>Usen apodos. Dejá vacío el que no juegue.</small>
-<p>¿Cuánto dura?</p><div class="row" id="dur"><button data-m="30">30 min</button><button data-m="45">45 min</button><button data-m="60">1 hora</button></div>
-<button class="opt" id="draw">🎩 Sortear banquero</button><div class="fb y" id="bq" aria-live="polite"></div><button class="opt go" id="start">Empezar partida</button><div class="fb" id="sf" aria-live="polite"></div></div>
-<div class="c"><h2>📲 Unirme</h2>Abrí el link que te mandó el banquero, o escribí el código.<input id="code" maxlength="6" autocapitalize="characters" aria-label="Código"><button class="opt" id="follow">Unirme</button></div>
-</div>
-<div id="game" hidden>
-<div class="c"><div class="big" id="clock"></div><div id="endl" style="text-align:center"></div>
-<div id="inv"><button class="opt go" id="share">Invitar por WhatsApp</button></div><small id="net"></small></div>
-<div class="c"><table id="score"></table></div>
-<div class="c" style="text-align:center"><div class="big" id="gd">🎲 🎲</div><div id="gm" aria-live="polite"></div><button class="opt go" id="groll">Tirar dados</button></div>
-<div id="bank">
-<div class="c"><h2>📝 Anotar</h2>
-<select id="who" aria-label="Quién"></select>
-<select id="act" aria-label="Qué hace"><option value="rent">Paga alquiler a…</option><option value="buy">Compra un lugar</option><option value="get">Cobra del banco</option><option value="pay">Paga al banco</option></select>
-<select id="to" aria-label="A quién"></select>
-<input id="amt" type="number" inputmode="numeric" min="1" placeholder="Monto">
-<button class="opt go" id="do">Anotar</button><div class="fb" id="gf" aria-live="polite"></div>
-<button class="opt" id="undo">Deshacer lo último</button></div>
-</div>
-<button class="opt" id="quit">Terminar y borrar</button>
-</div>
+<button class="opt" id="clr">Borrar</button><button class="opt go" id="nx">Otro pago</button></details></div>
 </section>
 </main>
 <script>
@@ -135,7 +126,7 @@ function show(t){S.tab=t;secs.forEach((s,i)=>s.classList.toggle('on',i==t));tabs
 tabs.forEach((b,i)=>b.onclick=()=>show(i));
 
 const B=[[5000,'#c9a0e8',2],[1000,'#7fd0f0',2],[500,'#f7b267',2],[200,'#a6e08c',6],[100,'#f6e58d',5],[50,'#f3a6d0',5],[10,'#f1f1f1',5]];
-$('rep').innerHTML=B.map(([v,,c])=>`<tr><td>${c} billetes de ${money(v)}</td><td>${money(v*c)}</td></tr>`).join('')+`<tr><td><b>Total</b></td><td><b>${money(B.reduce((a,[v,,c])=>a+v*c,0))}</b></td></tr>`;
+$('rep').innerHTML=B.map(([v,col,c])=>`<tr><td><span class="bi" style="background:${col}">${money(v)}</span></td><td><b>× ${c}</b></td><td>${money(v*c)}</td></tr>`).join('')+`<tr><td colspan="2"><b>Cada jugador</b></td><td><b>${money(B.reduce((a,[v,,c])=>a+v*c,0))}</b></td></tr>`;
 
 const G=[750,600,1200,2000,500,1500,2600,360];
 let gi=0,sum=0;
@@ -144,9 +135,11 @@ B.forEach(([v,col])=>{const b=document.createElement('button');b.className='b';b
 $('clr').onclick=()=>{sum=0;pay()};
 $('nx').onclick=()=>{gi=(gi+1)%G.length;sum=0;pay()};
 
-const F='⚀⚁⚂⚃⚄⚅';
-function tirar(d,m){const a=Math.random()*6|0,b=Math.random()*6|0,e=$(d);e.textContent=F[a]+' '+F[b];$(m).textContent=`Avanzá ${a+b+2}.`+(a==b?' ¡Dobles! Después tirás otra vez.':'');e.classList.remove('tira');void e.offsetWidth;e.classList.add('tira')}
-$('roll').onclick=()=>tirar('dice','dm');
+const PIPS=[[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+const dado=(v,c)=>`<svg viewBox="0 0 100 100" role="img" aria-label="${v}"><rect x="3" y="3" width="94" height="94" rx="20" fill="${c}"/>${PIPS[v-1].map(i=>`<circle cx="${25+i%3*25}" cy="${25+(i/3|0)*25}" r="9.5" fill="#fff"/>`).join('')}</svg>`;
+const par=(a,b)=>dado(a,'#e5383b')+dado(b,'#1668d6');
+$('gd').innerHTML=par(5,3);
+function tirar(d,m){const a=1+(Math.random()*6|0),b=1+(Math.random()*6|0),e=$(d);e.innerHTML=par(a,b);$(m).textContent=`Avanzá ${a+b}.`+(a==b?' ¡Dobles! Después tirás otra vez.':'');e.classList.remove('tira');void e.offsetWidth;e.classList.add('tira')}
 $('groll').onclick=()=>tirar('gd','gm');
 
 // [pregunta, opciones, índice correcto, explicación]
@@ -158,12 +151,12 @@ const Q=[
 ['Caés en Casualidad.',['Cobrás $2000','Sacás una carta y la obedecés','Elegís otro casillero'],1,'La carta dice qué hacer.'],
 ['Caés en Parada Libre.',['Cobrás un premio','Vas a la cárcel','No pasa nada'],2,'Es un descanso.'],
 ['Caés en Posesiones de lujo.',['Pagás $750','Cobrás $750','Comprás un anillo'],0,'Es un impuesto: se paga al banco.'],
-['Te mandan a la cárcel y en el camino está GO.',['Cobrás $2000','No cobrás nada','Pagás $2000'],1,'Vas directo, sin cobrar.']];
-function quiz(){const end=S.qi>=Q.length;$('qf').textContent='';$('qf').className='fb';$('qx').hidden=!end;$('os').innerHTML='';
-if(end){$('qn').textContent='Fin';$('q').textContent=`Acertaste ${S.ok} de ${Q.length} 🎉`;$('qx').textContent='Jugar de nuevo';return}
-const [q,o,c,e]=Q[S.qi];$('qn').textContent=`Pregunta ${S.qi+1} de ${Q.length}`;$('q').textContent=q;$('qx').textContent='Siguiente';
-o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{if(!$('qx').hidden)return;const y=i==c;if(y)S.ok++;$('qf').className='fb '+(y?'y':'n');$('qf').textContent=(y?'¡Bien! ':`Era: ${o[c]}. `)+e;$('qx').hidden=false};$('os').append(b)})}
-$('qx').onclick=()=>{if(S.qi>=Q.length){S.qi=0;S.ok=0}else S.qi++;quiz()};
+['Te mandan a la cárcel y en el camino está GO.',['Cobrás $2000','No cobrás nada','Pagás $2000'],1,'Vas directo, sin cobrar.'],
+['¿Quién gana la partida?',['El que junta más riqueza','El que da más vueltas','El que va más veces a la cárcel'],0,'Se suma la plata y lo que pagaste por tus lugares.'],
+['¿Cómo podés salir de la cárcel?',['Pasando por GO','Pagando $500','No se puede'],1,'También con la carta o sacando dobles.']];
+const RETOS={gana:[8],turno:[3],caiste:[0,2,4,5,6,7],go:[1],carcel:[9]};
+document.querySelectorAll('.reto').forEach(d=>RETOS[d.dataset.k].forEach(n=>{const [q,o,c,e]=Q[n],h=document.createElement('h3'),f=document.createElement('div');h.textContent=q;f.className='fb';f.setAttribute('aria-live','polite');d.append(h);
+o.forEach((t,i)=>{const b=document.createElement('button');b.className='opt';b.textContent=t;b.onclick=()=>{const y=i==c;f.className='fb '+(y?'y':'n');f.textContent=y?'¡Bien! '+e:'Casi. Probá otra.';if(y)fiesta()};d.append(b)});d.append(f)}));
 
 // partida compartida
 const SB='https://drfyicdwwltzzahqixlz.supabase.co',KEY='sb_publishable_9DU6hvjx2-eepNWCEKZG-A_KAStWM_k';
@@ -182,14 +175,17 @@ const banker=()=>!!G2?.token;
 function draw(){
  $('setup').hidden=!!G2;$('game').hidden=!G2;if(!G2)return;
  $('bank').hidden=$('inv').hidden=!banker();$('quit').textContent=banker()?'Terminar partida':'Salir';sure=0;
- const P=G2.p,over=Date.now()>=G2.end,tot=x=>x.c+x.l,best=Math.max(...P.map(tot));
- $('score').replaceChildren(...(over?[...P].sort((a,b)=>tot(b)-tot(a)):P).map(x=>{const r=document.createElement('tr'),a=r.insertCell(),b=r.insertCell();
-  a.textContent=(over&&tot(x)==best?'🏆 ':'')+(x.b?'🎩 ':'')+x.n;b.textContent=`Plata ${money(x.c)} · Lugares ${money(x.l)} · Total ${money(tot(x))}`;return r}));
+ const P=G2.p,done=P.every(x=>x.f),tot=x=>x.c+x.l,best=Math.max(...P.map(tot));
+ $('score').replaceChildren(...(done?[...P].sort((a,b)=>tot(b)-tot(a)):P).map(x=>{const r=document.createElement('tr'),a=r.insertCell(),b=r.insertCell();
+  a.textContent=(done&&tot(x)==best?'🏆 ':'')+(x.b?'🎩 ':'')+x.n;b.textContent=!done&&x.c==15000&&!x.l?'Arrancó con $15000':`Plata ${money(x.c)} · Lugares ${money(x.l)} · Total ${money(tot(x))}`;return r}));
  if(banker()){
   const w=$('who').value,t=$('to').value,opts=()=>P.map((x,i)=>new Option(x.n,i));
   $('who').replaceChildren(...opts());$('to').replaceChildren(...opts());
   if(w)$('who').value=w;$('to').value=t||1;
  }
+ if(banker()&&$('final').dataset.g!=G2.codigo){$('final').dataset.g=G2.codigo;$('cf').className='fb';$('cf').textContent='';
+  $('final').replaceChildren(...P.map((x,i)=>{const d=document.createElement('div'),t=document.createElement('b');t.textContent=x.n;d.append(t);
+   [['c','Plata en la mano'],['l','Lo que pagó por sus lugares']].forEach(([k,l])=>{const e=document.createElement('input');e.type='number';e.inputMode='numeric';e.min=0;e.id=k+i;e.placeholder=l;e.setAttribute('aria-label',l+' de '+x.n);d.append(e)});return d}))}
  tick();
 }
 function tick(){
@@ -256,14 +252,18 @@ $('do').onclick=()=>{const i=+$('who').value,j=+$('to').value,a=$('act').value,n
  if(a=='buy')x.l+=n;if(a=='rent')G2.p[j].c+=n;
  $('amt').value='';msg('gf','Anotado ✔',1);changed()};
 $('undo').onclick=()=>{if(G2.h.length){G2.p=JSON.parse(G2.h.pop());$('gf').textContent='';changed()}};
+$('count').onclick=()=>{const v=G2.p.map((x,i)=>['c','l'].map(k=>$(k+i).value));
+ if(v.some(([c,l])=>c===''||+c<0||+l<0))return msg('cf','Falta la plata de alguno.');
+ G2.h=G2.h||[];G2.h.push(JSON.stringify(G2.p));G2.p.forEach((x,i)=>{x.c=Math.round(+v[i][0]);x.l=Math.round(+v[i][1]);x.f=true});
+ msg('cf','¡Mirá la tabla de arriba! 🏆',1);fiesta();changed()};
 $('quit').onclick=()=>{if(banker()&&!sure){sure=1;$('quit').textContent='Tocá otra vez para terminar';return}G2=null;save();draw()};
 pick(45);draw();
-show(S.tab);pay();quiz();
-{const c=new URLSearchParams(location.search).get('g');if(c){history.replaceState(null,'',location.pathname);show(4);join(c)}}
+show(S.tab);pay();
+{const c=new URLSearchParams(location.search).get('g');if(c){history.replaceState(null,'',location.pathname);show(0);join(c)}}
 </script>
 <script>
 function fiesta(){for(let i=0;i<22;i++){const e=document.createElement('span');e.className='fiesta';e.textContent=['🎉','⭐','💰','🎲','🎈'][i%5];e.style.left=Math.random()*92+'vw';e.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}}
-['pf','qf'].forEach(id=>{const e=document.getElementById(id);new MutationObserver(()=>{if(e.classList.contains('y')&&e.textContent)fiesta()}).observe(e,{attributes:true,childList:true})});
+['pf'].forEach(id=>{const e=document.getElementById(id);new MutationObserver(()=>{if(e.classList.contains('y')&&e.textContent)fiesta()}).observe(e,{attributes:true,childList:true})});
 </script>
 </body>
 </html>
