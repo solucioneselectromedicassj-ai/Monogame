@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Aprendo a jugar</title>
-<meta name="theme-color" content="#0b7a53">
+<meta name="theme-color" content="#e5383b">
 <meta property="og:title" content="Aprendo a jugar 🎲">
 <meta property="og:description" content="Entrá a ver nuestra partida.">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="icono-192.png">
 <style>
 :root{--bg:#f4f7f5;--card:#fff;--tx:#17251f;--mu:#566b61;--ac:#0b7a53;--ok:#d9f2e3;--no:#fde2df;--ln:#d5e0da}
 @media(prefers-color-scheme:dark){:root{--bg:#101815;--card:#18231f;--tx:#eaf3ee;--mu:#9db5a9;--ac:#3fc08d;--ok:#163d2b;--no:#4a2320;--ln:#2c3b35}}
@@ -33,6 +33,31 @@ section{display:none}section.on{display:block}
 .y{background:var(--ok)}.n{background:var(--no)}
 li{margin-bottom:8px}small{color:var(--mu)}
 table{width:100%;border-collapse:collapse}td{padding:4px 0;border-bottom:1px solid var(--ln)}td+td{text-align:right}
+
+/* colores de juego */
+:root{--bg:#fff4d6;--tx:#2a1650;--mu:#6b5a86;--ac:#7b2ff7;--ln:#ead9a8;--t:#e5383b}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1133;--card:#2b1b4a;--tx:#fdf6ff;--mu:#c3b2e0;--ac:#9d5cff;--ln:#48336f}}
+h1{color:#fff;background:linear-gradient(120deg,#e5383b,#f77f00 45%,#7b2ff7);border-radius:20px;padding:16px;text-align:center;box-shadow:0 5px 0 #0002;text-shadow:0 2px 3px #0005}
+nav{z-index:2}
+nav button{color:#fff;border:0;font-weight:800;background:var(--t);box-shadow:0 4px 0 #0004;opacity:.75}
+nav button::before{display:block;font-size:1.4rem}
+nav button:nth-child(1){--t:#d62839}nav button:nth-child(1)::before{content:"📖"}
+nav button:nth-child(2){--t:#12833f}nav button:nth-child(2)::before{content:"💵"}
+nav button:nth-child(3){--t:#1668d6}nav button:nth-child(3)::before{content:"🎲"}
+nav button:nth-child(4){--t:#c2560a}nav button:nth-child(4)::before{content:"🧠"}
+nav button:nth-child(5){--t:#7b2ff7}nav button:nth-child(5)::before{content:"🏆"}
+nav button.on{background:var(--t);opacity:1;transform:translateY(-3px);outline:3px solid #ffd23f}
+button{font-weight:600}button:active{transform:scale(.94)}
+.go{background:linear-gradient(120deg,#7b2ff7,#d6247a);border:0;box-shadow:0 4px 0 #0003;font-weight:800}
+.c{border:2px solid var(--ln);border-top:8px solid #e5383b;border-radius:18px;box-shadow:0 4px 0 #0001}
+.c:nth-of-type(5n+2){border-top-color:#f77f00}.c:nth-of-type(5n+3){border-top-color:#1fa85a}.c:nth-of-type(5n+4){border-top-color:#1668d6}.c:nth-of-type(5n){border-top-color:#7b2ff7}
+.b{border-radius:12px;box-shadow:0 4px 0 #0003;font-size:1.1rem}
+#dice{font-size:5rem;line-height:1.1;color:var(--ac)}
+#dice.tira{animation:tira .55s}
+@keyframes tira{30%{transform:rotate(-20deg) scale(1.35)}65%{transform:rotate(16deg) scale(.9)}}
+.fiesta{position:fixed;top:-30px;font-size:1.6rem;pointer-events:none;z-index:9;animation:cae 1.6s ease-in forwards}
+@keyframes cae{to{transform:translateY(105vh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){#dice.tira{animation:none}.fiesta{display:none}}
 </style>
 </head>
 <body>
@@ -219,6 +244,11 @@ $('quit').onclick=()=>{if(banker()&&!sure){sure=1;$('quit').textContent='Tocá o
 pick(45);draw();
 show(S.tab);pay();quiz();
 {const c=new URLSearchParams(location.search).get('g');if(c){history.replaceState(null,'',location.pathname);show(4);join(c)}}
+</script>
+<script>
+function fiesta(){for(let i=0;i<22;i++){const e=document.createElement('span');e.className='fiesta';e.textContent=['🎉','⭐','💰','🎲','🎈'][i%5];e.style.left=Math.random()*92+'vw';e.style.animationDelay=Math.random()*.4+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}}
+document.getElementById('roll').addEventListener('click',()=>{const d=document.getElementById('dice');d.classList.remove('tira');void d.offsetWidth;d.classList.add('tira')});
+['pf','qf'].forEach(id=>{const e=document.getElementById(id);new MutationObserver(()=>{if(e.classList.contains('y')&&e.textContent)fiesta()}).observe(e,{attributes:true,childList:true})});
 </script>
 </body>
 </html>
